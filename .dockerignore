@@ -1,0 +1,13 @@
+# Keep the build context small. The Dockerfiles only need the poms, sources, and the Maven wrapper.
+.git
+.github
+.idea
+.vscode
+.claude
+**/target
+**/data
+tools
+docs
+prompts
+*.iml
+*.md

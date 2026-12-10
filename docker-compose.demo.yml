@@ -1,0 +1,16 @@
+# Demo mode: scripted sample prices every 3 seconds, in separate demo database files.
+# Run: docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+services:
+  price-service:
+    environment:
+      PRICE_SOURCE: sample
+      PRICE_POLL_INTERVAL: 3s
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/price-demo
+
+  alert-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/alert-demo
+
+  notification-service:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:h2:file:/data/notification-demo

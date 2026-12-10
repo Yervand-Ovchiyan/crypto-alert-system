@@ -1,0 +1,6 @@
+# Docker profile: RabbitMQ is the "rabbitmq" container and the database file lives on the /data volume.
+spring:
+  datasource:
+    url: jdbc:h2:file:/data/alert
+  rabbitmq:
+    host: rabbitmq
