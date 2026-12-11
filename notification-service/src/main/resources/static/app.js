@@ -1,15 +1,19 @@
 // Live page for the notification service.
-// Every 3 seconds it calls GET /notifications on the same server and redraws the table.
+// Every 3 seconds it calls GET /notifications on the same server and updates the list.
+// Rows already on the page are kept as they are, so a new alert's mark is not restarted by the next refresh.
 
 const REFRESH_MS = 3000;
+const NEW_FOR_MS = 6000; // the same as --new-for in styles.css
 
-const statusText = document.getElementById("status");
+const SOURCE_NAMES = { LIVE: "Live", CACHED: "Cached", SAMPLE: "Sample" };
+
+const statusLine = document.getElementById("status");
+const sampleNote = document.getElementById("sample-note");
 const emptyState = document.getElementById("empty");
-const table = document.getElementById("alerts");
-const rows = document.getElementById("rows");
+const list = document.getElementById("alerts");
 
-// Ids already on the page, so rows that arrive later can be marked as new.
-const seenIds = new Set();
+// One list item per notification id that is on the page.
+const items = new Map();
 let firstLoad = true;
 
 async function refresh() {
@@ -18,59 +22,91 @@ async function refresh() {
         if (!response.ok) {
             throw new Error("HTTP " + response.status);
         }
-        const notifications = await response.json();
-        draw(notifications);
-        statusText.textContent = "Updated " + new Date().toLocaleTimeString();
-        statusText.classList.remove("error");
+        draw(await response.json());
+        showStatus("Updated " + new Date().toLocaleTimeString(), false);
     } catch (error) {
-        statusText.textContent = "Can not reach the notification service. Trying again.";
-        statusText.classList.add("error");
+        showStatus("Can not reach the notification service. Trying again every 3 seconds.", true);
     }
+}
+
+function showStatus(text, isError) {
+    statusLine.textContent = text;
+    statusLine.classList.toggle("status-error", isError);
 }
 
 function draw(notifications) {
-    const isEmpty = notifications.length === 0;
-    emptyState.hidden = !isEmpty;
-    table.hidden = isEmpty;
+    emptyState.hidden = notifications.length > 0;
+    list.hidden = notifications.length === 0;
+    sampleNote.hidden = !notifications.some(n => n.priceSource === "SAMPLE");
 
-    rows.replaceChildren(...notifications.map(toRow));
-
-    notifications.forEach(n => seenIds.add(n.id));
+    // Walk the list in the new order. Existing items are only moved when they are out of place.
+    let position = list.firstChild;
+    for (const notification of notifications) {
+        const item = items.get(notification.id) ?? createItem(notification);
+        if (item === position) {
+            position = position.nextSibling;
+        } else {
+            list.insertBefore(item, position);
+        }
+    }
+    // Whatever is left after the last wanted item fell off the end of the list.
+    while (position) {
+        const next = position.nextSibling;
+        items.delete(Number(position.dataset.id));
+        position.remove();
+        position = next;
+    }
     firstLoad = false;
 }
 
-function toRow(notification) {
-    const row = document.createElement("tr");
-    if (!firstLoad && !seenIds.has(notification.id)) {
-        row.classList.add("new");
-    }
+function createItem(notification) {
+    const item = document.createElement("li");
+    item.className = "alert";
+    item.dataset.id = notification.id;
 
     // textContent, not innerHTML, so text from the server is never run as HTML.
-    row.append(
-        cell(notification.symbol, "coin"),
-        cell(notification.message),
-        cell(new Date(notification.triggeredAt).toLocaleString(), "time"),
-        labelCell(notification.priceSource));
-    return row;
-}
+    item.append(
+        textElement("span", "coin", notification.symbol),
+        textElement("span", "message", notification.message),
+        timeElement(notification.triggeredAt),
+        sourceLabel(notification.priceSource));
 
-function cell(text, className) {
-    const td = document.createElement("td");
-    td.textContent = text;
-    if (className) {
-        td.className = className;
+    if (!firstLoad) {
+        item.classList.add("is-new");
+        setTimeout(() => item.classList.remove("is-new"), NEW_FOR_MS);
     }
-    return td;
+    items.set(notification.id, item);
+    return item;
 }
 
-function labelCell(source) {
-    const label = document.createElement("span");
-    label.textContent = source;
-    label.className = "label label-" + String(source).toLowerCase();
+function textElement(tag, className, text) {
+    const element = document.createElement(tag);
+    element.className = className;
+    element.textContent = text;
+    return element;
+}
 
-    const td = document.createElement("td");
-    td.append(label);
-    return td;
+// Shows the time of day, with the date added for older alerts. Hover shows the exact time.
+function timeElement(isoTime) {
+    const when = new Date(isoTime);
+    const element = document.createElement("time");
+    element.dateTime = isoTime;
+    element.title = when.toLocaleString(undefined, { dateStyle: "full", timeStyle: "long" });
+
+    const isToday = when.toDateString() === new Date().toDateString();
+    element.textContent = isToday
+        ? when.toLocaleTimeString()
+        : when.toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    return element;
+}
+
+function sourceLabel(source) {
+    const known = SOURCE_NAMES[source];
+    const label = textElement("span", "source", known ?? String(source));
+    if (known) {
+        label.classList.add("source-" + source.toLowerCase());
+    }
+    return label;
 }
 
 refresh();

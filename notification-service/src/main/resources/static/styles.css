@@ -1,177 +1,290 @@
+/*
+ * Live alerts page. Quiet on purpose: the only color and the only motion
+ * on the page is the lamp bar on an alert that just arrived.
+ */
+
+:root {
+    --chalk: #f3f4f1;
+    --ink: #1f2a2e;
+    --fog: #5e6b6f;
+    --pencil: #d9ddd8;
+    --lamp: #e8a317;
+    --rust: #a1452c;
+    --lamp-wash: color-mix(in srgb, var(--lamp) 18%, var(--chalk));
+
+    /* Bahnschrift is the DIN style font that ships with Windows 10 and 11. */
+    --font-display: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-text: "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+    /* How long a new alert stays marked. app.js uses the same number. */
+    --new-for: 6s;
+}
+
 * {
     box-sizing: border-box;
 }
 
 body {
     margin: 0;
-    background: #f4f5f7;
-    color: #1d2330;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    font-size: 16px;
+    background: var(--chalk);
+    color: var(--ink);
+    font-family: var(--font-text);
+    font-size: 1rem;
     line-height: 1.5;
 }
 
 .page {
-    max-width: 1100px;
+    max-width: 54rem;
     margin: 0 auto;
-    padding: 32px 24px;
-}
-
-.header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 16px;
-    margin-bottom: 24px;
-}
-
-h1 {
-    margin: 0;
-    font-size: 28px;
-}
-
-.subtitle {
-    margin: 4px 0 0;
-    color: #5b6475;
-}
-
-.status {
-    margin: 4px 0 0;
-    padding: 4px 12px;
-    border-radius: 999px;
-    background: #e3e6eb;
-    color: #3b4352;
-    font-size: 14px;
-    white-space: nowrap;
-}
-
-.status.error {
-    background: #fde2e1;
-    color: #a1251b;
-}
-
-.empty {
-    padding: 40px 32px;
-    border-radius: 12px;
-    background: #ffffff;
-    border: 1px solid #dde1e7;
-    text-align: center;
-}
-
-.empty h2 {
-    margin: 0 0 8px;
-    font-size: 20px;
-}
-
-.empty p {
-    margin: 0;
-    color: #3b4352;
+    padding: 3rem 1.5rem 2rem;
 }
 
 a {
-    color: #2453c7;
+    color: var(--ink);
+    text-underline-offset: 0.2em;
+}
+
+a:hover {
+    text-decoration-thickness: 2px;
+}
+
+a:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+/* Header */
+
+.masthead h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.lede {
+    margin: 0.5rem 0 0;
+}
+
+.status {
+    margin: 0.25rem 0 0;
+    color: var(--fog);
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+}
+
+.status-error {
+    color: var(--rust);
+    font-family: var(--font-text);
+    font-weight: 600;
+}
+
+/* Source labels: solid for a fresh price, outlined for an old copy, dashed for a scripted one. */
+
+.source {
+    display: inline-block;
+    min-width: 4.25rem;
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.source-live {
+    background: var(--ink);
+    color: var(--chalk);
+}
+
+.source-cached {
+    border-color: var(--fog);
+}
+
+.source-sample {
+    border-color: var(--fog);
+    border-style: dashed;
+    color: var(--fog);
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 1.75rem 0 0;
+    color: var(--fog);
+    font-size: 0.875rem;
+}
+
+.legend div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.legend dt,
+.legend dd {
+    margin: 0;
+}
+
+/* Alert list */
+
+main {
+    margin-top: 2.5rem;
+}
+
+.sample-note {
+    margin: 0 0 0.75rem;
+    color: var(--fog);
+    font-size: 0.875rem;
 }
 
 .alerts {
-    width: 100%;
-    border-collapse: collapse;
-    background: #ffffff;
-    border: 1px solid #dde1e7;
-    border-radius: 12px;
-    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--pencil);
 }
 
-.alerts th,
-.alerts td {
-    padding: 14px 16px;
-    text-align: left;
-    vertical-align: top;
-    border-bottom: 1px solid #edf0f3;
-}
-
-.alerts th {
-    background: #f8f9fb;
-    color: #5b6475;
-    font-size: 13px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-.alerts tbody tr:last-child td {
-    border-bottom: none;
-}
-
-.col-coin {
-    width: 80px;
-}
-
-.col-time {
-    width: 210px;
-}
-
-.col-source {
-    width: 110px;
+.alert {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.5rem 1fr auto auto;
+    grid-template-areas: "coin message time source";
+    gap: 0.25rem 1.25rem;
+    align-items: baseline;
+    padding: 0.9rem 0.75rem 0.9rem 1rem;
+    border-bottom: 1px solid var(--pencil);
 }
 
 .coin {
-    font-weight: 700;
+    grid-area: coin;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 600;
 }
 
-.time {
-    color: #5b6475;
+.message {
+    grid-area: message;
+}
+
+.alert time {
+    grid-area: time;
+    color: var(--fog);
+    font-family: var(--font-display);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
 
-/* A row that arrived since the last refresh fades from yellow to white. */
-.new {
-    animation: arrive 3s ease-out;
+.alert .source {
+    grid-area: source;
 }
 
-@keyframes arrive {
+/*
+ * The one memorable element. A new alert gets a lamp bar on its left edge and a pale lamp wash.
+ * The bar drains downward while the wash fades, so you can see how long the row stays new.
+ */
+
+.alert::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: var(--lamp);
+    transform: scaleY(0);
+    transform-origin: bottom;
+}
+
+.alert.is-new {
+    animation: wash-fades var(--new-for) ease-in forwards;
+}
+
+.alert.is-new::before {
+    animation: bar-drains var(--new-for) linear forwards;
+}
+
+@keyframes wash-fades {
     from {
-        background: #fff4c2;
+        background: var(--lamp-wash);
     }
     to {
-        background: #ffffff;
+        background: transparent;
     }
 }
 
-.label {
-    display: inline-block;
-    padding: 2px 10px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+@keyframes bar-drains {
+    from {
+        transform: scaleY(1);
+    }
+    to {
+        transform: scaleY(0);
+    }
 }
 
-.label-live {
-    background: #dcf5e3;
-    color: #17663a;
+/* With reduced motion the mark shows without moving, and app.js takes it away after the same time. */
+@media (prefers-reduced-motion: reduce) {
+    .alert.is-new {
+        animation: none;
+        background: var(--lamp-wash);
+    }
+
+    .alert.is-new::before {
+        animation: none;
+        transform: scaleY(1);
+    }
 }
 
-.label-cached {
-    background: #fdefd3;
-    color: #8a5300;
+/* Empty state */
+
+.empty h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
 }
 
-.label-sample {
-    background: #e4e4fb;
-    color: #3d3a9e;
+.empty p {
+    max-width: 36rem;
+    margin: 0.5rem 0 0;
 }
 
-.legend {
-    margin-top: 20px;
-    color: #5b6475;
-    font-size: 14px;
+/* Footer */
+
+.footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin-top: 3rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--pencil);
+    font-size: 0.875rem;
 }
 
-.legend .label {
-    margin: 0 4px 0 12px;
-}
+/* Phone width: the message goes under the coin, and the time and label share the last line. */
+@media (max-width: 36rem) {
+    .page {
+        padding: 2rem 1rem 1.5rem;
+    }
 
-.legend .label:first-child {
-    margin-left: 0;
+    .masthead h1 {
+        font-size: 1.625rem;
+    }
+
+    .alert {
+        grid-template-columns: auto 1fr;
+        grid-template-areas:
+            "coin coin"
+            "message message"
+            "time source";
+        padding-right: 0.5rem;
+    }
+
+    .alert .source {
+        justify-self: end;
+    }
 }

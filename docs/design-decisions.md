@@ -228,7 +228,15 @@ Swagger UI at `/swagger-ui.html`. A `requests.http` file at the repo root has th
 * Idempotent: `eventId` is a unique column. If an event with the same id was already saved, ack it and do nothing.
 * Saves the notification and prints one console line: `[ALERT] <message> (source: LIVE)`.
 * `GET /notifications?limit=50`: newest first. Default 50, max 200.
-* Live page at `/`: plain HTML, CSS, and JavaScript. Polls `GET /notifications` every 3 seconds. Each row shows coin, message, time, and a `LIVE`, `CACHED`, or `SAMPLE` label. Empty state text tells the user to create a rule in the Swagger UI at http://localhost:8082/swagger-ui.html, as a link.
+* Live page at `/`: plain HTML, CSS, and JavaScript with no libraries and no external fonts, so it works offline. It polls `GET /notifications` every 3 seconds and uses `textContent` for all server text.
+* Header: the system name, one line saying what the page shows, and a status line with the last refresh time. If the notification service can not be reached, the status line says so in rust and the page keeps trying.
+* Each row shows the coin, the message, the time (the exact date and time on hover), and the source label. The labels read Live, Cached, and Sample, and each has its own shape: solid for a fresh Coinbase price, outlined for the last good Coinbase price after a failed call, and dashed for a scripted demo price. A small legend under the header says what each one means.
+* A new alert gets a lamp colored bar on its left edge and a pale lamp wash. Over 6 seconds the bar drains and the wash fades. This is the only motion and the only bright color on the page. With reduced motion on, the mark shows without moving and goes away after the same 6 seconds.
+* A short note says the prices come from the demo script when any shown alert is Sample.
+* Empty state: "No alerts yet" and one sentence telling the user to create a rule in the Swagger UI at http://localhost:8082/swagger-ui.html, as a link.
+* Footer: plain links to Swagger UI, the latest prices endpoint, and the RabbitMQ management page. The page never calls those services itself.
+* Colors: chalk `#F3F4F1` (background), harbor ink `#1F2A2E` (text), fog `#5E6B6F` (second line text), pencil `#D9DDD8` (lines), lamp `#E8A317` (new alerts only), rust `#A1452C` (the error message only). Fonts: Bahnschrift (built into Windows) for the title, coins, and times, and Segoe UI for text, with system fallbacks.
+* Screenshots: `docs/screenshots/empty.png` and `docs/screenshots/alerts.png`.
 
 ## 10. Docker Compose
 

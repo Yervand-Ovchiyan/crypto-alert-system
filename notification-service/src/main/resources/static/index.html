@@ -3,46 +3,55 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
     <title>Crypto alerts</title>
-    <link rel="stylesheet" href="styles.css">
+    <!-- The ?v= number makes browsers fetch the new files after a change. Raise it when you change them. -->
+    <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
-<main class="page">
-    <header class="header">
-        <div>
-            <h1>Crypto alerts</h1>
-            <p class="subtitle">Alerts that fired, newest first. This page checks for new ones every 3 seconds.</p>
-        </div>
-        <p id="status" class="status">Loading</p>
+<div class="page">
+    <header class="masthead">
+        <h1>Crypto alert system</h1>
+        <p class="lede">Alerts that fired, newest first. New ones show up within 3 seconds.</p>
+        <p id="status" class="status" role="status">Loading alerts</p>
     </header>
 
-    <section id="empty" class="empty" hidden>
-        <h2>No alerts yet</h2>
-        <p>
-            Create a rule in the Swagger UI at
-            <a href="http://localhost:8082/swagger-ui.html" target="_blank" rel="noopener">http://localhost:8082/swagger-ui.html</a>.
-            When it fires, it shows up here.
-        </p>
-    </section>
+    <dl class="legend" aria-label="What the source labels mean">
+        <div>
+            <dt><span class="source source-live">Live</span></dt>
+            <dd>fresh Coinbase price</dd>
+        </div>
+        <div>
+            <dt><span class="source source-cached">Cached</span></dt>
+            <dd>last good Coinbase price, after a failed call</dd>
+        </div>
+        <div>
+            <dt><span class="source source-sample">Sample</span></dt>
+            <dd>scripted demo price</dd>
+        </div>
+    </dl>
 
-    <table id="alerts" class="alerts" hidden>
-        <thead>
-        <tr>
-            <th class="col-coin">Coin</th>
-            <th>Message</th>
-            <th class="col-time">Time</th>
-            <th class="col-source">Source</th>
-        </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-    </table>
+    <main>
+        <p id="sample-note" class="sample-note" hidden>These prices come from the demo script, not from Coinbase.</p>
 
-    <footer class="legend">
-        <span class="label label-live">LIVE</span> fresh Coinbase price
-        <span class="label label-cached">CACHED</span> last good Coinbase price, used when a call failed
-        <span class="label label-sample">SAMPLE</span> scripted demo price
+        <section id="empty" class="empty" hidden>
+            <h2>No alerts yet</h2>
+            <p>
+                Create a rule in the Swagger UI at
+                <a href="http://localhost:8082/swagger-ui.html" target="_blank" rel="noopener">http://localhost:8082/swagger-ui.html</a>,
+                and it shows up here when it fires.
+            </p>
+        </section>
+
+        <ol id="alerts" class="alerts" aria-label="Alerts" hidden></ol>
+    </main>
+
+    <footer class="footer">
+        <a href="http://localhost:8082/swagger-ui.html" target="_blank" rel="noopener">Swagger UI</a>
+        <a href="http://localhost:8081/prices/latest" target="_blank" rel="noopener">Latest prices</a>
+        <a href="http://localhost:15672" target="_blank" rel="noopener">RabbitMQ management</a>
     </footer>
-</main>
-<script src="app.js"></script>
+</div>
+<script src="app.js?v=2"></script>
 </body>
 </html>
