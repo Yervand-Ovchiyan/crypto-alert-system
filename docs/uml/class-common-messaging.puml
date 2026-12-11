@@ -1,0 +1,70 @@
+@startuml
+!pragma layout smetana
+title Messaging in common: Template Method and Observer
+
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "common.messaging" {
+  abstract class "EventConsumer<E>" as EventConsumer <<Template Method: abstract class>> {
+    #final consume(message, channel)
+    #validate(event: E): Optional<String> {abstract}
+    #handle(event: E) {abstract}
+    -process(message): boolean
+    -handleSafely(event: E): boolean
+    #check(passed, problem): Check
+    #firstProblem(checks...): Optional<String>
+    #isAboveZero(value): boolean
+  }
+  class EventPublisher <<Observer: subject>> {
+    +publish(exchange, routingKey, event)
+  }
+}
+
+package "common" {
+  class MessagingNames {
+    +PRICES_EXCHANGE
+    +ALERTS_EXCHANGE
+    +PRICE_UPDATES_QUEUE
+    +ALERT_TRIGGERED_QUEUE
+    +priceRoutingKey(symbol)
+    +alertTriggeredRoutingKey(symbol)
+  }
+}
+
+package "common.event" {
+  class PriceUpdatedEvent <<record>>
+  class AlertTriggeredEvent <<record>>
+}
+
+package "alert-service" {
+  class PriceUpdateListener <<Template Method: concrete class, Observer: observer>> {
+    +onMessage(message, channel)
+    #validate(event): Optional<String>
+    #handle(event)
+  }
+}
+
+package "notification-service" {
+  class AlertTriggeredListener <<Template Method: concrete class, Observer: observer>> {
+    +onMessage(message, channel)
+    #validate(event): Optional<String>
+    #handle(event)
+  }
+}
+
+class RabbitTemplate
+class JsonMapper
+
+EventConsumer <|-- PriceUpdateListener : E = PriceUpdatedEvent
+EventConsumer <|-- AlertTriggeredListener : E = AlertTriggeredEvent
+EventConsumer --> JsonMapper : reads the bytes
+EventPublisher --> RabbitTemplate : send
+EventPublisher --> JsonMapper : writes the bytes
+PriceUpdateListener ..> PriceUpdatedEvent
+AlertTriggeredListener ..> AlertTriggeredEvent
+PriceUpdateListener ..> MessagingNames : queue name
+AlertTriggeredListener ..> MessagingNames : queue name
+@enduml

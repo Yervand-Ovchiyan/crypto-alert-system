@@ -1,0 +1,84 @@
+@startuml
+!pragma layout smetana
+title Price service, version 2: Adapter and Proxy
+
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam classAttributeIconSize 0
+hide empty members
+
+class PriceScheduler {
+  +poll()
+  +cleanUpHistory()
+}
+class PriceController {
+  +latest(): List<PriceResponse>
+  +history(symbol, minutes): List<PriceResponse>
+}
+
+class PriceService {
+  +pollOnce()
+  +latestPrices(): List<PriceResponse>
+  +history(symbol, minutes): List<PriceResponse>
+  +deleteOldHistory(): int
+}
+
+package "price.client" {
+  interface PriceClient <<Adapter: target, Proxy: subject>> {
+    +fetchQuote(symbol): PriceQuote
+  }
+  class CoinbasePriceClient <<Adapter>> {
+    +fetchQuote(symbol): PriceQuote
+  }
+  class SamplePriceClient <<Adapter>> {
+    +fromFile(sampleFile, jsonMapper): SamplePriceClient
+    +fetchQuote(symbol): PriceQuote
+    +stepCount(): int
+  }
+  class CachingPriceClient <<Proxy>> {
+    -lastGoodQuotes: Map<String, PriceQuote>
+    +fetchQuote(symbol): PriceQuote
+  }
+  class PriceQuote <<record>> {
+    symbol: String
+    price: BigDecimal
+    source: PriceSource
+  }
+  class PriceUnavailableException
+}
+
+class PriceClientConfig {
+  +priceClient(properties, jsonMapper): PriceClient
+}
+interface PriceObservationRepository
+class EventPublisher <<Observer: subject>>
+
+PriceScheduler --> PriceService
+PriceController --> PriceService
+PriceService --> PriceClient
+PriceService --> PriceObservationRepository
+PriceService --> EventPublisher
+PriceClient <|.. CoinbasePriceClient
+PriceClient <|.. SamplePriceClient
+PriceClient <|.. CachingPriceClient
+CachingPriceClient o--> PriceClient : wraps the real client
+PriceClient ..> PriceQuote : returns
+PriceClient ..> PriceUnavailableException : throws
+PriceClientConfig ..> CachingPriceClient : coinbase source
+PriceClientConfig ..> SamplePriceClient : sample source
+note bottom of CoinbasePriceClient
+  adapts the Coinbase JSON
+  GET /v2/prices/{symbol}-USD/spot
+  into a PriceQuote with source LIVE
+end note
+note bottom of SamplePriceClient
+  adapts the steps in
+  sample-prices.json into a
+  PriceQuote with source SAMPLE
+end note
+note bottom of CachingPriceClient
+  returns the last good quote
+  with source CACHED when the
+  real client fails
+end note
+@enduml

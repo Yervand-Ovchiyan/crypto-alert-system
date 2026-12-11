@@ -1,0 +1,89 @@
+@startuml
+!pragma layout smetana
+title Alert service, version 2: Facade, Factory, Strategy, and State
+
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam classAttributeIconSize 0
+hide empty members
+
+class AlertController
+class PriceUpdateListener <<Template Method: concrete class>>
+
+class AlertService <<Facade>> {
+  +createAlert(request): AlertResponse
+  +listAlerts(): List<AlertResponse>
+  +getAlert(id): AlertResponse
+  +deleteAlert(id)
+  +snooze(id, minutes): AlertResponse
+  +rearm(id): AlertResponse
+  +evaluate(event: PriceUpdatedEvent)
+  -fire(alert, event, message, now)
+  -knownSymbol(symbol): String
+}
+
+package "alert.rule" {
+  class AlertRuleFactory <<Factory (simple factory)>> {
+    +fromRequest(type: String, threshold): AlertRule
+    +create(type: RuleType, threshold): AlertRule
+  }
+  interface AlertRule <<Strategy>> {
+    +type(): RuleType
+    +threshold(): BigDecimal
+    +check(event: PriceUpdatedEvent): Optional<String>
+  }
+  class PriceAboveRule <<Concrete strategy>>
+  class PriceBelowRule <<Concrete strategy>>
+  class PercentDropRule <<Concrete strategy>> {
+    ~dropPercent(windowHigh, price): BigDecimal
+  }
+}
+
+class Alert <<State: context>> {
+  +checksPrices(): boolean
+  +trigger(now)
+  +snooze(until)
+  +rearm()
+  +endSnoozeIfOver(now)
+}
+
+interface AlertState <<State>> {
+  +ACTIVE, TRIGGERED, SNOOZED
+  +name(): String
+  +checksPrices(): boolean
+  +trigger(alert, now)
+  +snooze(alert, until)
+  +rearm(alert)
+  +endSnoozeIfOver(alert, now)
+  +fromName(name): AlertState {static}
+}
+
+package "alert.state" {
+  class ActiveState <<Concrete state>>
+  class TriggeredState <<Concrete state>>
+  class SnoozedState <<Concrete state>>
+}
+
+class AlertStateConverter
+interface AlertRepository
+class EventPublisher <<Observer: subject>>
+
+AlertController --> AlertService
+PriceUpdateListener --> AlertService
+AlertService --> AlertRuleFactory
+AlertService --> AlertRepository
+AlertService --> EventPublisher
+AlertService ..> AlertRule : check(event)
+AlertRuleFactory ..> PriceAboveRule : creates
+AlertRuleFactory ..> PriceBelowRule : creates
+AlertRuleFactory ..> PercentDropRule : creates
+AlertRule <|.. PriceAboveRule
+AlertRule <|.. PriceBelowRule
+AlertRule <|.. PercentDropRule
+AlertRepository ..> Alert
+Alert --> AlertState : current state
+AlertState <|.. ActiveState
+AlertState <|.. TriggeredState
+AlertState <|.. SnoozedState
+AlertStateConverter ..> AlertState : saves the name
+@enduml

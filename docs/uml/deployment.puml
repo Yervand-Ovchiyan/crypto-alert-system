@@ -1,0 +1,66 @@
+@startuml
+!pragma layout smetana
+title Deployment: four containers started by Docker Compose
+
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam rectangle {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+skinparam queue {
+  BackgroundColor #F3F4F1
+  BorderColor #444444
+}
+skinparam database {
+  BackgroundColor #F3F4F1
+  BorderColor #444444
+}
+
+actor "User's browser" as browser
+cloud "Coinbase API\napi.coinbase.com" as coinbase
+
+node "Docker host (docker compose)" {
+
+  node "price-service\n:8081" as price
+  database "price-data\nvolume at /data" as priceData
+
+  node "alert-service\n:8082\nSwagger UI" as alert
+  database "alert-data\nvolume at /data" as alertData
+
+  node "notification-service\n:8083\nlive page" as notification
+  database "notification-data\nvolume at /data" as notificationData
+
+  node "rabbitmq\n:5672 AMQP\n:15672 management" as rabbit {
+    rectangle "crypto.prices\n(topic exchange)" as pricesX
+    rectangle "crypto.alerts\n(topic exchange)" as alertsX
+    rectangle "crypto.dlx\n(direct exchange)" as dlx
+    queue "alert-service.price-updates" as priceQ
+    queue "notification-service.alert-triggered" as alertQ
+    queue "alert-service.price-updates.dlq" as priceDlq
+    queue "notification-service.alert-triggered.dlq" as alertDlq
+  }
+}
+
+price --> coinbase : HTTPS GET spot price\n(live mode only)
+price -- priceData
+alert -- alertData
+notification -- notificationData
+
+price --> pricesX : publish\nprice.BTC, price.ETH, price.SOL
+pricesX --> priceQ : binding price.*
+priceQ --> alert : consume
+alert --> alertsX : publish\nalert.triggered.BTC, ...
+alertsX --> alertQ : binding alert.triggered.*
+alertQ --> notification : consume
+
+priceQ ..> dlx : rejected message
+alertQ ..> dlx : rejected message
+dlx --> priceDlq : key alert-service.price-updates.dlq
+dlx --> alertDlq : key notification-service.alert-triggered.dlq
+
+browser --> notification : GET / and /notifications
+browser --> alert : REST and Swagger UI
+browser --> price : GET /prices/latest
+browser --> rabbit : management page :15672
+@enduml

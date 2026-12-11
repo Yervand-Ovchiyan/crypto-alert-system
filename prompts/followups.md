@@ -25,3 +25,7 @@ Result: The listeners and the three services keep their names, packages, and pub
 ## 2026-12-10 during 08b-ui-polish.md
 Instruction: Planner answer: save everything between the two lines below as prompts/08b-ui-polish.md, then do that prompt. Log this in prompts/followups.md. Commit the prompt file with the rest of this step.
 Result: Saved prompts/08b-ui-polish.md and did it: the frontend-design skill is copied, Ero approved the design plan (sentence case labels, a throwaway in memory database for the screenshots), and the live page, two screenshots, and section 9 are updated.
+
+## 2026-12-10 during 09-final-docs.md
+Instruction: Planner answer before prompt 09: save everything between the two lines below as prompts/README.md, word for word. Log this in prompts/followups.md. Include it in the prompt 09 commit, and link it from the README "Docs" list. Then do prompts/09-final-docs.md.
+Result: Saved prompts/README.md word for word, linked it from the README Docs list, and did prompt 09.

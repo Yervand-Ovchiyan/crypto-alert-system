@@ -1,0 +1,77 @@
+@startuml
+!pragma layout smetana
+title Alert service, version 1 (tag v1)
+
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam classAttributeIconSize 0
+hide empty members
+
+class AlertController {
+  +create(request): ResponseEntity<AlertResponse>
+  +list(): List<AlertResponse>
+  +get(id): AlertResponse
+  +delete(id): ResponseEntity<Void>
+  +rearm(id): AlertResponse
+  +snooze(id, minutes): AlertResponse
+}
+
+class PriceUpdateListener {
+  +onMessage(message, channel)
+}
+note right of PriceUpdateListener
+  receive, validate, handle, and ack
+  all written out in this one method,
+  repeated in AlertTriggeredListener
+end note
+
+class AlertService {
+  +createAlert(request): AlertResponse
+  +listAlerts(): List<AlertResponse>
+  +getAlert(id): AlertResponse
+  +deleteAlert(id)
+  +snooze(id, minutes): AlertResponse
+  +rearm(id): AlertResponse
+  +evaluate(event: PriceUpdatedEvent)
+  -findAlert(id): Alert
+  -now(): Instant
+  -toResponse(alert): AlertResponse
+  -money(amount): String
+  -plain(value): BigDecimal
+}
+note right of AlertService
+  evaluate() has a switch on the rule type
+  and if statements on the state field.
+  createAlert() checks type and threshold inline.
+end note
+
+class Alert <<Entity>> {
+  -symbol: String
+  -type: RuleType
+  -threshold: BigDecimal
+  -state: AlertState
+  -lastTriggeredAt: Instant
+  -snoozedUntil: Instant
+}
+
+enum AlertState {
+  ACTIVE
+  TRIGGERED
+  SNOOZED
+}
+
+interface AlertRepository {
+  +findBySymbolAndStateIn(symbol, states): List<Alert>
+}
+
+class EventPublisher {
+  +publish(exchange, routingKey, event)
+}
+
+AlertController --> AlertService
+PriceUpdateListener --> AlertService
+AlertService --> AlertRepository
+AlertService --> EventPublisher
+AlertRepository ..> Alert
+Alert --> AlertState
+@enduml

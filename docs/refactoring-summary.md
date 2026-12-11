@@ -1,5 +1,81 @@
 # Refactoring summary
 
+Version 1 (tag `v1`) is the first working build. Version 2 (tag `v2`) is the same system after the refactor into design patterns. The REST API, the events, the queues, and the behavior are the same. This file says what changed, why, and how big the code is before and after.
+
+The class diagrams below show the alert service before and after.
+
+![Alert service class diagram, version 1](uml/class-alert-v1.png)
+
+![Alert service class diagram, version 2](uml/class-alert-v2.png)
+
+## Before, after, benefit
+
+### Price source
+
+* **Before:** `PriceService` (251 lines) made the Coinbase call itself, read the JSON as a tree, and had a flag for sample mode with the sample steps in the same class.
+* **After:** a `PriceClient` interface with two Adapters, `CoinbasePriceClient` and `SamplePriceClient`. `PriceClientConfig` picks one from the `PRICE_SOURCE` setting. `PriceService` is 126 lines and only saves, works out the window high, and publishes.
+* **Benefit:** a new price source is one new class. The Coinbase JSON shape stays inside one class, and each source is tested on its own.
+
+### Caching
+
+* **Before:** the last good price map and the fallback if statements were inside `PriceService`, mixed with the HTTP call.
+* **After:** `CachingPriceClient` is a Proxy around the real client, with the same interface.
+* **Benefit:** caching can be tested with a fake client that fails on purpose. The Coinbase client knows nothing about caching, and `PriceService` does not know caching exists.
+
+### Consumers
+
+* **Before:** `PriceUpdateListener` (89 lines) and `AlertTriggeredListener` (93 lines) each wrote out the full receive, validate, handle, and acknowledge code. Most of it was the same in both.
+* **After:** the abstract `EventConsumer` in `common` has the final `consume` method with the four steps. The listeners are 57 and 60 lines and only write `validate` and `handle`.
+* **Benefit:** the ack and reject rules are written and tested once. A new consumer can not forget to reject a broken message.
+
+### Rule checks
+
+* **Before:** `AlertService.evaluate` had a switch on the rule type with the check and the message text for each type inline.
+* **After:** an `AlertRule` interface with three Strategies: `PriceAboveRule`, `PriceBelowRule`, and `PercentDropRule`.
+* **Benefit:** each rule is a small record with its own tests at the exact boundaries. A new rule type is one new class.
+
+### Rule creation
+
+* **Before:** `AlertService.createAlert` parsed the type and checked the threshold range inline.
+* **After:** `AlertRuleFactory` turns the type and threshold into a rule object, and checks the range while it does.
+* **Benefit:** the only switch on rule type in the alert service is in the factory. Both the REST request and the saved alert go through the same checks.
+
+### Alert lifecycle
+
+* **Before:** `AlertState` was an enum, and `AlertService` had if statements on it in snooze, re-arm, and evaluate.
+* **After:** `AlertState` is an interface with `ActiveState`, `TriggeredState`, and `SnoozedState`. `Alert` passes each action to its current state. `AlertStateConverter` saves the state name, so old version 1 rows still load.
+* **Benefit:** each state says what it allows in one place. A TRIGGERED alert can not fire twice, and a wrong move always returns the same 409.
+
+### Alert service facade
+
+* **Before:** `AlertService` was 244 lines and did everything itself.
+* **After:** `AlertService` is a Facade of 144 lines. It calls the factory, the rules, the states, the repository, and the publisher. Its public methods did not change.
+* **Benefit:** the controller and the listener still call the same methods, so the version 1 tests for `AlertService` pass without edits. Each method is short enough to read in one look.
+
+### Observer roles
+
+* **Before:** the publish and subscribe was already there through RabbitMQ, but nothing in the code named it.
+* **After:** `EventPublisher` has the header for the subject, and both listeners for the observer. Each `RabbitTopologyConfig` marks the binding that subscribes the queue.
+* **Benefit:** the pattern is easy to find in the code and to show on the RabbitMQ management page. No behavior changed.
+
+## Total comparison
+
+| | Version 1 | Version 2 |
+|---|---|---|
+| Main source files | 41 | 58 |
+| Main source lines | 1844 | 2355 |
+| Largest class | `PriceService`, 251 lines | `AlertService`, 144 lines |
+| `AlertService` | 244 lines | 144 lines |
+| `PriceService` | 251 lines | 126 lines |
+| Test files | 22 | 37 |
+
+Version 2 has 511 more lines in 17 more files. The new lines are mostly class headers, interfaces, and the Javadoc pattern headers. In return no class is over 150 lines, and each part can be tested on its own.
+
+The refactor did not change behavior:
+
+* `git diff --stat v1 v2 -- acceptance-tests` is empty. The acceptance tests that pass on version 2 are the same ones written for version 1.
+* No unit test that existed at `v1` was changed or deleted in `v2`. Version 2 only added 15 new test files for the pattern classes.
+
 ## Version 1 line counts
 
 These numbers were taken at tag `v1`, with `git ls-files '*/src/main/java/*.java' | xargs wc -l`. They count main source code only, not tests.

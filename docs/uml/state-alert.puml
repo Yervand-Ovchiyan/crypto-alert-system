@@ -1,0 +1,31 @@
+@startuml
+title Alert states
+
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam state {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+
+[*] --> ACTIVE : createAlert
+
+ACTIVE : checks prices
+ACTIVE : re-arm is refused (409)
+
+TRIGGERED : does not check prices
+TRIGGERED : never fires twice
+
+SNOOZED : does not check prices
+SNOOZED : snooze again is refused (409)
+
+ACTIVE --> TRIGGERED : rule matched\n(trigger, publishes the alert event)
+ACTIVE --> SNOOZED : snooze(minutes)
+TRIGGERED --> ACTIVE : rearm
+TRIGGERED --> SNOOZED : snooze(minutes)
+SNOOZED --> ACTIVE : rearm, or the snooze time passed\n(endSnoozeIfOver on the next price event)
+
+ACTIVE --> [*] : delete
+TRIGGERED --> [*] : delete
+SNOOZED --> [*] : delete
+@enduml

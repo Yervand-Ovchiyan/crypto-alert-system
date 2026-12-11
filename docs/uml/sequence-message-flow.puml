@@ -1,0 +1,58 @@
+@startuml
+title Message flow: one price poll that fires an alert (BTC, live mode)
+
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam sequenceMessageAlign left
+autonumber
+
+box "price service" #F3F4F1
+  participant PriceService
+  participant CachingPriceClient
+  participant CoinbasePriceClient
+end box
+participant "Coinbase API" as Coinbase
+
+box "RabbitMQ" #FBF1DA
+  participant "crypto.prices" as PricesX
+  queue "alert-service.\nprice-updates" as PriceQ
+end box
+
+box "alert service" #F3F4F1
+  participant PriceUpdateListener
+  participant AlertService
+  participant AlertRule
+end box
+
+box "RabbitMQ" #FBF1DA
+  participant "crypto.alerts" as AlertsX
+  queue "notification-service.\nalert-triggered" as AlertQ
+end box
+
+box "notification service" #F3F4F1
+  participant AlertTriggeredListener
+  participant NotificationService
+end box
+participant "Live page\n(app.js)" as Page
+
+[-> PriceService : PriceScheduler calls pollOnce()\nevery 15 s (3 s in demo)
+PriceService -> CachingPriceClient : fetchQuote("BTC")
+CachingPriceClient -> CoinbasePriceClient : fetchQuote("BTC")
+CoinbasePriceClient -> Coinbase : GET /v2/prices/BTC-USD/spot
+Coinbase --> CachingPriceClient : PriceQuote(BTC, 46400.00, LIVE),\nkept as the last good quote
+CachingPriceClient --> PriceService : the same quote
+PriceService -> PricesX : save PriceObservation, then publish\nPriceUpdatedEvent, key price.BTC
+PricesX -> PriceQ : binding price.* matches
+PriceQ -> PriceUpdateListener : onMessage, then consume:\nread and validate
+PriceUpdateListener -> AlertService : evaluate(event)
+AlertService -> AlertRule : AlertRuleFactory.create(...)\nthen check(event)
+AlertRule --> AlertService : "BTC dropped 1.28% ..."
+AlertService -> AlertsX : fire: alert is TRIGGERED, publish\nAlertTriggeredEvent, key alert.triggered.BTC
+PriceUpdateListener -> PriceQ : basicAck
+AlertsX -> AlertQ : binding alert.triggered.* matches
+AlertQ -> AlertTriggeredListener : onMessage, then consume:\nread and validate
+AlertTriggeredListener -> NotificationService : record(event),\nsaved once per eventId
+AlertTriggeredListener -> AlertQ : basicAck
+Page -> NotificationService : GET /notifications?limit=50\nevery 3 s (NotificationController)
+NotificationService --> Page : newest first.\nThe new row gets the lamp mark.
+@enduml
