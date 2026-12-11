@@ -220,7 +220,7 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 1. The user opens http://localhost:8083.
 2. The page calls `GET /notifications` every 3 seconds.
 3. The notification service returns the newest 50 notifications, newest first.
-4. The page shows each one with its coin, message, time, and a `LIVE`, `CACHED`, or `SAMPLE` label.
+4. The page shows each one with its coin, message, time, and a Live, Cached, or Sample source label. A legend under the header says what each label means.
 
 **Alternate flows:**
 
@@ -247,7 +247,7 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 2. All four containers start, and the services use their own demo database files.
 3. Every 3 seconds, the price service reads the next price for each coin from `sample-prices.json` and publishes it labeled `SAMPLE`.
 4. The user creates rules that match the sample values (UC1). Within one loop of about 60 seconds, the BTC dip, the ETH drop, and the SOL rise fire those rules (UC6).
-5. The fired alerts show up on the live page with the `SAMPLE` label (UC8).
+5. The fired alerts show up on the live page with the Sample label, and a note says the prices come from the demo script (UC8).
 
 **Alternate flows:**
 

@@ -13,7 +13,7 @@ The class diagrams below show the alert service before and after.
 ### Price source
 
 * **Before:** `PriceService` (251 lines) made the Coinbase call itself, read the JSON as a tree, and had a flag for sample mode with the sample steps in the same class.
-* **After:** a `PriceClient` interface with two Adapters, `CoinbasePriceClient` and `SamplePriceClient`. `PriceClientConfig` picks one from the `PRICE_SOURCE` setting. `PriceService` is 126 lines and only saves, works out the window high, and publishes.
+* **After:** a `PriceClient` interface with two Adapters, `CoinbasePriceClient` and `SamplePriceClient`. `PriceClientConfig` picks one from the `PRICE_SOURCE` setting. `PriceService` is 127 lines and only saves, works out the window high, and publishes.
 * **Benefit:** a new price source is one new class. The Coinbase JSON shape stays inside one class, and each source is tested on its own.
 
 ### Caching
@@ -62,14 +62,14 @@ The class diagrams below show the alert service before and after.
 
 | | Version 1 | Version 2 |
 |---|---|---|
-| Main source files | 41 | 58 |
-| Main source lines | 1844 | 2355 |
+| Main source files | 41 | 60 |
+| Main source lines | 1844 | 2356 |
 | Largest class | `PriceService`, 251 lines | `AlertService`, 144 lines |
 | `AlertService` | 244 lines | 144 lines |
-| `PriceService` | 251 lines | 126 lines |
+| `PriceService` | 251 lines | 127 lines |
 | Test files | 22 | 37 |
 
-Version 2 has 511 more lines in 17 more files. The new lines are mostly class headers, interfaces, and the Javadoc pattern headers. In return no class is over 150 lines, and each part can be tested on its own.
+Version 2 has 512 more lines in 19 more files. The new lines are mostly class headers, interfaces, and the Javadoc pattern headers. In return no class is over 150 lines, and each part can be tested on its own.
 
 The refactor did not change behavior:
 
@@ -127,7 +127,7 @@ These numbers were taken at tag `v1`, with `git ls-files '*/src/main/java/*.java
 
 ## Version 2 line counts
 
-These numbers were taken at tag `v2`, with the same command. They count main source code only, not tests.
+These numbers were taken at tag `v2`, with the same command. They count main source code only, not tests. The final review (prompt 10) added one line to `PriceService.java` (an import for a `Locale` fix), so it shows 127 here, one more than at the tag.
 
 | File | Lines |
 |---|---|
@@ -179,7 +179,7 @@ These numbers were taken at tag `v2`, with the same command. They count main sou
 | `price-service/src/main/java/com/ovchiyan/cryptoalert/price/PriceProperties.java` | 18 |
 | `price-service/src/main/java/com/ovchiyan/cryptoalert/price/PriceResponse.java` | 9 |
 | `price-service/src/main/java/com/ovchiyan/cryptoalert/price/PriceScheduler.java` | 27 |
-| `price-service/src/main/java/com/ovchiyan/cryptoalert/price/PriceService.java` | 126 |
+| `price-service/src/main/java/com/ovchiyan/cryptoalert/price/PriceService.java` | 127 |
 | `price-service/src/main/java/com/ovchiyan/cryptoalert/price/PriceServiceApplication.java` | 12 |
 | `price-service/src/main/java/com/ovchiyan/cryptoalert/price/client/CachingPriceClient.java` | 44 |
 | `price-service/src/main/java/com/ovchiyan/cryptoalert/price/client/CoinbasePriceClient.java` | 59 |
@@ -191,4 +191,4 @@ These numbers were taken at tag `v2`, with the same command. They count main sou
 | `price-service/src/main/java/com/ovchiyan/cryptoalert/price/config/PriceServiceConfig.java` | 27 |
 | `price-service/src/main/java/com/ovchiyan/cryptoalert/price/config/RabbitTopologyConfig.java` | 24 |
 | `price-service/src/main/java/com/ovchiyan/cryptoalert/price/config/SchedulingConfig.java` | 15 |
-| Total | 2355 |
+| Total | 2356 |

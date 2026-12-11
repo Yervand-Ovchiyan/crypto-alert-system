@@ -22,6 +22,8 @@ To run the unit tests outside Docker you also need a JDK 21 or newer. The Maven 
 
 Live mode uses real prices from Coinbase. The same command works in Git Bash and PowerShell.
 
+The stack keeps running in this window and prints its logs here. Open a second window for the commands further down, or add `-d` to run the stack in the background.
+
 ```
 docker compose up --build
 ```

@@ -12,6 +12,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -71,7 +72,7 @@ public class PriceService {
     /** Saved prices for one coin from the last given number of minutes, oldest first. */
     public List<PriceResponse> history(String symbol, int minutes) {
         Instant since = clock.instant().minus(Duration.ofMinutes(minutes));
-        return repository.findBySymbolAndObservedAtGreaterThanEqualOrderByObservedAtAsc(symbol.toUpperCase(), since)
+        return repository.findBySymbolAndObservedAtGreaterThanEqualOrderByObservedAtAsc(symbol.toUpperCase(Locale.ROOT), since)
                 .stream()
                 .map(this::toResponse)
                 .toList();
