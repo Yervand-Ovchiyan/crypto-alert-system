@@ -37,6 +37,8 @@ public class RabbitTopologyConfig {
                 .build();
         Queue priceUpdatesDeadLetterQueue = QueueBuilder.durable(MessagingNames.PRICE_UPDATES_DLQ).build();
 
+        // Observer: this binding is the alert service subscribing to price events.
+        // The price service publishes to crypto.prices and never knows this subscriber exists.
         Binding priceUpdatesBinding = BindingBuilder.bind(priceUpdatesQueue)
                 .to(pricesExchange)
                 .with(MessagingNames.PRICE_UPDATES_BINDING_KEY);

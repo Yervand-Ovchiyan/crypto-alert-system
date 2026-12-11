@@ -14,9 +14,9 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Pattern: Template Method (concrete class).
+ * Pattern: Template Method (concrete class) and Observer (observer).
  * Reads alert triggered events from notification-service.alert-triggered and saves good ones once.
- * Why: only the checks and the handling for this event live here. EventConsumer runs the steps.
+ * Why: only the checks and handling for this event live here, and the alert service never knows it exists.
  */
 @Component
 public class AlertTriggeredListener extends EventConsumer<AlertTriggeredEvent> {

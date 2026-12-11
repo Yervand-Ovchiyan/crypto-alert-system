@@ -13,7 +13,11 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-/** An alert rule a user created, with its current state. */
+/**
+ * Pattern: State (context).
+ * An alert rule a user created. Every lifecycle action is passed on to its current state object.
+ * Why: the alert never checks which state it is in. The state decides what happens.
+ */
 @Entity
 @Table(name = "alert", indexes = @Index(columnList = "symbol, state"))
 public class Alert {
@@ -33,7 +37,7 @@ public class Alert {
     @Column(nullable = false, precision = 19, scale = 8)
     private BigDecimal threshold;
 
-    @Enumerated(EnumType.STRING)
+    // Saved as text by AlertStateConverter.
     @Column(nullable = false, length = 20)
     private AlertState state;
 
@@ -56,6 +60,26 @@ public class Alert {
         this.createdAt = createdAt;
     }
 
+    public boolean checksPrices() {
+        return state.checksPrices();
+    }
+
+    public void trigger(Instant now) {
+        state.trigger(this, now);
+    }
+
+    public void snooze(Instant until) {
+        state.snooze(this, until);
+    }
+
+    public void rearm() {
+        state.rearm(this);
+    }
+
+    public void endSnoozeIfOver(Instant now) {
+        state.endSnoozeIfOver(this, now);
+    }
+
     public Long getId() {
         return id;
     }
@@ -76,6 +100,7 @@ public class Alert {
         return state;
     }
 
+    /** Only the state classes call the setters below, when they move the alert to its next state. */
     public void setState(AlertState state) {
         this.state = state;
     }

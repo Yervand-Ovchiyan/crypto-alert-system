@@ -14,9 +14,9 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Pattern: Template Method (concrete class).
+ * Pattern: Template Method (concrete class) and Observer (observer).
  * Reads price updated events from alert-service.price-updates and passes good ones to AlertService.
- * Why: only the checks and the handling for this event live here. EventConsumer runs the steps.
+ * Why: only the checks and handling for this event live here, and the price service never knows it exists.
  */
 @Component
 public class PriceUpdateListener extends EventConsumer<PriceUpdatedEvent> {

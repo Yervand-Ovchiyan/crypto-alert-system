@@ -1,11 +1,8 @@
 package com.ovchiyan.cryptoalert.notification;
 
 import com.ovchiyan.cryptoalert.common.event.AlertTriggeredEvent;
-import java.math.BigDecimal;
 import java.time.Clock;
-import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -45,18 +42,7 @@ public class NotificationService {
         }
 
         // The database keeps microseconds, so the response shows the same time that is saved.
-        Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
-        Notification notification = new Notification(
-                event.eventId(),
-                event.alertId(),
-                event.symbol(),
-                event.ruleType(),
-                event.threshold(),
-                event.price(),
-                event.message(),
-                event.priceSource(),
-                event.triggeredAt(),
-                now);
+        Notification notification = Notification.from(event, clock.instant().truncatedTo(ChronoUnit.MICROS));
         try {
             // saveAndFlush runs the insert now, so a unique key clash is caught here and not at commit.
             repository.saveAndFlush(notification);
@@ -73,42 +59,10 @@ public class NotificationService {
     /** The newest notifications first. limit defaults to 50 and is kept between 1 and 200. */
     @Transactional(readOnly = true)
     public List<NotificationResponse> recent(int limit) {
-        int size = limit;
-        if (size < 1) {
-            size = DEFAULT_LIMIT;
-        }
-        if (size > MAX_LIMIT) {
-            size = MAX_LIMIT;
-        }
-
+        int size = limit < 1 ? DEFAULT_LIMIT : Math.min(limit, MAX_LIMIT);
         Sort newestFirst = Sort.by(Sort.Direction.DESC, "triggeredAt").and(Sort.by(Sort.Direction.DESC, "id"));
-        List<NotificationResponse> result = new ArrayList<>();
-        for (Notification notification : repository.findAll(PageRequest.of(0, size, newestFirst))) {
-            result.add(new NotificationResponse(
-                    notification.getId(),
-                    notification.getEventId(),
-                    notification.getAlertId(),
-                    notification.getSymbol(),
-                    notification.getRuleType(),
-                    plain(notification.getThreshold()),
-                    plain(notification.getPrice()),
-                    notification.getMessage(),
-                    notification.getPriceSource(),
-                    notification.getTriggeredAt(),
-                    notification.getReceivedAt()));
-        }
-        return result;
-    }
-
-    /**
-     * The database keeps 8 decimals, so 60 comes back as 60.00000000.
-     * This drops the extra zeros without switching to scientific notation.
-     */
-    private BigDecimal plain(BigDecimal value) {
-        BigDecimal stripped = value.stripTrailingZeros();
-        if (stripped.scale() < 0) {
-            return stripped.setScale(0);
-        }
-        return stripped;
+        return repository.findAll(PageRequest.of(0, size, newestFirst)).stream()
+                .map(NotificationResponse::from)
+                .toList();
     }
 }

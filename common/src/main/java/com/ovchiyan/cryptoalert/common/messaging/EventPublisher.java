@@ -7,8 +7,9 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Sends any event record to RabbitMQ as JSON.
- * We write the JSON bytes ourselves, so no Spring message converter is involved.
+ * Pattern: Observer (subject).
+ * Publishes any event record to a RabbitMQ exchange as JSON, without knowing who listens.
+ * Why: a new subscriber is one new queue and binding, with no change to the publisher.
  */
 public class EventPublisher {
 

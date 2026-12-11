@@ -1,5 +1,6 @@
 package com.ovchiyan.cryptoalert.notification;
 
+import com.ovchiyan.cryptoalert.common.event.AlertTriggeredEvent;
 import com.ovchiyan.cryptoalert.common.event.PriceSource;
 import com.ovchiyan.cryptoalert.common.event.RuleType;
 import jakarta.persistence.Column;
@@ -61,6 +62,13 @@ public class Notification {
 
     protected Notification() {
         // for JPA
+    }
+
+    /** A new notification for an alert triggered event, received at the given time. */
+    public static Notification from(AlertTriggeredEvent event, Instant receivedAt) {
+        return new Notification(event.eventId(), event.alertId(), event.symbol(), event.ruleType(),
+                event.threshold(), event.price(), event.message(), event.priceSource(), event.triggeredAt(),
+                receivedAt);
     }
 
     public Notification(UUID eventId, Long alertId, String symbol, RuleType ruleType, BigDecimal threshold,

@@ -14,4 +14,10 @@ public record AlertResponse(
         Instant createdAt,
         Instant lastTriggeredAt,
         Instant snoozedUntil) {
+
+    public static AlertResponse from(Alert alert) {
+        return new AlertResponse(alert.getId(), alert.getSymbol(), alert.getType(),
+                Decimals.plain(alert.getThreshold()), alert.getState(), alert.getCreatedAt(),
+                alert.getLastTriggeredAt(), alert.getSnoozedUntil());
+    }
 }

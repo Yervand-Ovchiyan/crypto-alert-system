@@ -36,6 +36,8 @@ public class RabbitTopologyConfig {
                 .build();
         Queue alertTriggeredDeadLetterQueue = QueueBuilder.durable(MessagingNames.ALERT_TRIGGERED_DLQ).build();
 
+        // Observer: this binding is the notification service subscribing to alert events.
+        // The alert service publishes to crypto.alerts and never knows this subscriber exists.
         Binding alertTriggeredBinding = BindingBuilder.bind(alertTriggeredQueue)
                 .to(alertsExchange)
                 .with(MessagingNames.ALERT_TRIGGERED_BINDING_KEY);
