@@ -6,16 +6,21 @@
     <meta name="color-scheme" content="light">
     <title>Crypto alerts</title>
     <!-- The ?v= number makes browsers fetch the new files after a change. Raise it when you change them. -->
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
-<div class="page">
-    <header class="masthead">
+<header class="masthead">
+    <div class="page">
         <h1>Crypto alert system</h1>
         <p class="lede">Alerts that fired, newest first. New ones show up within 3 seconds.</p>
-        <p id="status" class="status" role="status">Loading alerts</p>
-    </header>
+        <p id="status" class="status" role="status">
+            <span class="pulse" aria-hidden="true"></span>
+            <span class="status-text">Loading alerts</span>
+        </p>
+    </div>
+</header>
 
+<div class="page">
     <dl class="legend" aria-label="What the source labels mean">
         <div>
             <dt><span class="source source-live">Live</span></dt>
@@ -35,6 +40,11 @@
         <p id="sample-note" class="sample-note" hidden>These prices come from the demo script, not from Coinbase.</p>
 
         <section id="empty" class="empty" hidden>
+            <div class="empty-coins" aria-hidden="true">
+                <span class="coin-tile coin-btc">BTC</span>
+                <span class="coin-tile coin-eth">ETH</span>
+                <span class="coin-tile coin-sol">SOL</span>
+            </div>
             <h2>No alerts yet</h2>
             <p>
                 Create a rule in the Swagger UI at
@@ -52,6 +62,6 @@
         <a href="http://localhost:15672" target="_blank" rel="noopener">RabbitMQ management</a>
     </footer>
 </div>
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

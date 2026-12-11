@@ -53,7 +53,7 @@ The sequence diagram below follows one BTC price poll in live mode, from the sch
 17. The handle step calls `NotificationService.record(event)`, which saves the notification once per `eventId`.
 18. The listener acks the message.
 19. The live page calls `GET /notifications?limit=50` on `NotificationController` every 3 seconds.
-20. The answer lists the notifications, newest first. The page adds the new row and marks it with the lamp colored bar for 6 seconds.
+20. The answer lists the notifications, newest first. The page adds the new row and marks it with a lamp outline and a "New" tag for 6 seconds.
 
 Every message is JSON, persistent, with content type `application/json`. Both consumer queues are durable and use manual acks with a prefetch of 10.
 

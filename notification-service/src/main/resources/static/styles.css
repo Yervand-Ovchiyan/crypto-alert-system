@@ -1,20 +1,54 @@
 /*
- * Live alerts page. Quiet on purpose: the only color and the only motion
- * on the page is the lamp bar on an alert that just arrived.
+ * Live alerts page. A dark harbor header, a colored tile for each coin, and one bright moment:
+ * the lamp mark on an alert that just arrived. Lamp is used for nothing else.
  */
 
-:root {
-    --chalk: #f3f4f1;
-    --ink: #1f2a2e;
-    --fog: #5e6b6f;
-    --pencil: #d9ddd8;
-    --lamp: #e8a317;
-    --rust: #a1452c;
-    --lamp-wash: color-mix(in srgb, var(--lamp) 18%, var(--chalk));
+/* Both fonts ship in fonts/ with their SIL Open Font License files, so the page works offline. */
+@font-face {
+    font-family: "Bricolage Grotesque";
+    src: url("fonts/BricolageGrotesque.ttf") format("truetype");
+    font-weight: 200 800;
+    font-stretch: 75% 100%;
+    font-display: swap;
+}
 
-    /* Bahnschrift is the DIN style font that ships with Windows 10 and 11. */
-    --font-display: Bahnschrift, "DIN Alternate", "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-    --font-text: "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+@font-face {
+    font-family: "Public Sans";
+    src: url("fonts/PublicSans.ttf") format("truetype");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+:root {
+    --paper: #f5f2ea;
+    --harbor: #14303a;
+    --ink: #1c2a2e;
+    --fog: #56656a;
+    --pencil: #dcd6c8;
+    --lamp: #f2b33d;
+    --lamp-wash: #fcebc4;
+    --rust: #a1452c;
+
+    /* Colors on the dark harbor header. */
+    --harbor-text: #f5f2ea;
+    --harbor-fog: #b9cbcf;
+    --sea-glass: #8cd3c5;
+    --rust-chip: #f6ddd3;
+    --rust-chip-text: #7e2f1b;
+
+    /* One tile color per coin: text on a pale tint of the same hue. */
+    --btc: #8c3e12;
+    --btc-tint: #f2d3bb;
+    --eth: #1f4a80;
+    --eth-tint: #cddcf0;
+    --sol: #0b5c56;
+    --sol-tint: #c2e5df;
+
+    --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+    --font-text: "Public Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+
+    /* Fast at the start, slow at the end. */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
     /* How long a new alert stays marked. app.js uses the same number. */
     --new-for: 6s;
@@ -26,69 +60,126 @@
 
 body {
     margin: 0;
-    background: var(--chalk);
+    background: var(--paper);
     color: var(--ink);
     font-family: var(--font-text);
     font-size: 1rem;
     line-height: 1.5;
 }
 
+::selection {
+    background: var(--lamp-wash);
+    color: var(--ink);
+}
+
 .page {
-    max-width: 54rem;
+    max-width: 56rem;
     margin: 0 auto;
-    padding: 3rem 1.5rem 2rem;
+    padding: 0 1.5rem;
 }
 
 a {
     color: var(--ink);
+    text-decoration-color: var(--fog);
     text-underline-offset: 0.2em;
 }
 
 a:hover {
+    text-decoration-color: var(--ink);
     text-decoration-thickness: 2px;
 }
 
 a:focus-visible {
-    outline: 2px solid var(--ink);
+    outline: 2px solid var(--harbor);
     outline-offset: 3px;
     border-radius: 2px;
 }
 
 /* Header */
 
+.masthead {
+    background: var(--harbor);
+    color: var(--harbor-text);
+}
+
+.masthead .page {
+    padding-top: 3rem;
+    padding-bottom: 2rem;
+}
+
 .masthead h1 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 2rem;
-    font-weight: 600;
-    line-height: 1.2;
+    font-size: 2.75rem;
+    font-weight: 700;
+    font-stretch: 90%;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
 }
 
 .lede {
-    margin: 0.5rem 0 0;
+    margin: 0.75rem 0 0;
+    max-width: 40rem;
+    font-size: 1.0625rem;
 }
 
+/* The status line. The dot beats once on every good refresh, so you can see the page is live. */
+
 .status {
-    margin: 0.25rem 0 0;
-    color: var(--fog);
-    font-family: var(--font-display);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 1.25rem 0 0;
+    padding: 0.3rem 0.75rem 0.3rem 0.6rem;
+    border-radius: 1.25rem;
+    background: rgb(255 255 255 / 0.08);
+    color: var(--harbor-fog);
+    font-size: 0.9375rem;
     font-variant-numeric: tabular-nums;
 }
 
+.pulse {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--sea-glass);
+}
+
+.status.beat .pulse {
+    animation: beat 0.7s var(--ease-out);
+}
+
+@keyframes beat {
+    from {
+        box-shadow: 0 0 0 0 rgb(140 211 197 / 0.7);
+        transform: scale(1.35);
+    }
+    to {
+        box-shadow: 0 0 0 0.5rem rgb(140 211 197 / 0);
+        transform: scale(1);
+    }
+}
+
 .status-error {
-    color: var(--rust);
-    font-family: var(--font-text);
+    background: var(--rust-chip);
+    color: var(--rust-chip-text);
     font-weight: 600;
+}
+
+.status-error .pulse {
+    background: var(--rust);
 }
 
 /* Source labels: solid for a fresh price, outlined for an old copy, dashed for a scripted one. */
 
 .source {
     display: inline-block;
-    min-width: 4.25rem;
-    padding: 0.05rem 0.5rem;
-    border: 1px solid var(--ink);
-    border-radius: 3px;
+    min-width: 4.5rem;
+    padding: 0.1rem 0.55rem;
+    border: 1.5px solid var(--harbor);
+    border-radius: 4px;
     font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.5;
@@ -96,8 +187,8 @@ a:focus-visible {
 }
 
 .source-live {
-    background: var(--ink);
-    color: var(--chalk);
+    background: var(--harbor);
+    color: var(--paper);
 }
 
 .source-cached {
@@ -113,8 +204,10 @@ a:focus-visible {
 .legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    margin: 1.75rem 0 0;
+    gap: 0.5rem 1.75rem;
+    margin: 0;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--pencil);
     color: var(--fog);
     font-size: 0.875rem;
 }
@@ -130,10 +223,42 @@ a:focus-visible {
     margin: 0;
 }
 
+/* Coin tiles: the same tile in every row and in the empty state. */
+
+.coin-tile {
+    display: grid;
+    place-items: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    border-radius: 0.75rem;
+    background: var(--pencil);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    font-weight: 750;
+    font-stretch: 85%;
+    letter-spacing: 0.01em;
+}
+
+.coin-btc {
+    background: var(--btc-tint);
+    color: var(--btc);
+}
+
+.coin-eth {
+    background: var(--eth-tint);
+    color: var(--eth);
+}
+
+.coin-sol {
+    background: var(--sol-tint);
+    color: var(--sol);
+}
+
 /* Alert list */
 
 main {
-    margin-top: 2.5rem;
+    margin-top: 2rem;
 }
 
 .sample-note {
@@ -146,35 +271,50 @@ main {
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 1px solid var(--pencil);
 }
 
 .alert {
-    position: relative;
     display: grid;
-    grid-template-columns: 3.5rem 1fr auto auto;
-    grid-template-areas: "coin message time source";
+    grid-template-columns: 3.25rem 1fr auto auto;
+    grid-template-areas: "tile body when source";
     gap: 0.25rem 1.25rem;
-    align-items: baseline;
-    padding: 0.9rem 0.75rem 0.9rem 1rem;
+    align-items: center;
+    padding: 1rem 1rem 1rem 0.75rem;
     border-bottom: 1px solid var(--pencil);
 }
 
-.coin {
-    grid-area: coin;
-    font-family: var(--font-display);
-    font-size: 1.125rem;
+.alert .coin-tile {
+    grid-area: tile;
+}
+
+.body {
+    grid-area: body;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.coin-name {
+    color: var(--fog);
+    font-size: 0.8125rem;
     font-weight: 600;
 }
 
 .message {
-    grid-area: message;
+    font-size: 1.0625rem;
+    text-wrap: pretty;
+}
+
+.when {
+    grid-area: when;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    justify-content: flex-end;
 }
 
 .alert time {
-    grid-area: time;
     color: var(--fog);
-    font-family: var(--font-display);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 }
@@ -184,68 +324,105 @@ main {
 }
 
 /*
- * The one memorable element. A new alert gets a lamp bar on its left edge and a pale lamp wash.
- * The bar drains downward while the wash fades, so you can see how long the row stays new.
+ * The one bright moment. A new alert slides in with a lamp outline, a lamp wash, and a "New" tag,
+ * and its coin tile stamps once. Over 6 seconds the outline, wash, and tag fade together.
  */
 
-.alert::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 4px;
+.new-tag {
+    display: none;
+    padding: 0 0.45rem;
+    border-radius: 4px;
     background: var(--lamp);
-    transform: scaleY(0);
-    transform-origin: bottom;
+    color: var(--ink);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.5;
 }
 
 .alert.is-new {
-    animation: wash-fades var(--new-for) ease-in forwards;
+    animation:
+        arrive 0.5s var(--ease-out),
+        lamp-fades var(--new-for) ease-in forwards;
 }
 
-.alert.is-new::before {
-    animation: bar-drains var(--new-for) linear forwards;
+.alert.is-new .coin-tile {
+    animation: stamp 0.6s var(--ease-out);
 }
 
-@keyframes wash-fades {
+.alert.is-new .new-tag {
+    display: inline-block;
+    animation: tag-fades var(--new-for) ease-in forwards;
+}
+
+@keyframes arrive {
     from {
+        opacity: 0;
+        translate: 0 -0.75rem;
+    }
+}
+
+@keyframes stamp {
+    from {
+        scale: 1.25;
+    }
+}
+
+@keyframes lamp-fades {
+    0%,
+    60% {
         background: var(--lamp-wash);
+        box-shadow: inset 0 0 0 2px var(--lamp);
     }
-    to {
+    100% {
         background: transparent;
+        box-shadow: inset 0 0 0 2px transparent;
     }
 }
 
-@keyframes bar-drains {
-    from {
-        transform: scaleY(1);
+@keyframes tag-fades {
+    0%,
+    75% {
+        opacity: 1;
     }
-    to {
-        transform: scaleY(0);
+    100% {
+        opacity: 0;
     }
 }
 
-/* With reduced motion the mark shows without moving, and app.js takes it away after the same time. */
+/* With reduced motion nothing moves. The mark shows as it is, and app.js takes it away after the same time. */
 @media (prefers-reduced-motion: reduce) {
     .alert.is-new {
         animation: none;
         background: var(--lamp-wash);
+        box-shadow: inset 0 0 0 2px var(--lamp);
     }
 
-    .alert.is-new::before {
+    .alert.is-new .coin-tile,
+    .alert.is-new .new-tag,
+    .status.beat .pulse {
         animation: none;
-        transform: scaleY(1);
     }
 }
 
 /* Empty state */
 
+.empty {
+    padding: 1rem 0 0.5rem;
+}
+
+.empty-coins {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+    opacity: 0.55;
+}
+
 .empty h2 {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-stretch: 90%;
 }
 
 .empty p {
@@ -260,31 +437,44 @@ main {
     flex-wrap: wrap;
     gap: 0.5rem 1.5rem;
     margin-top: 3rem;
-    padding-top: 1rem;
+    padding: 1rem 0 2rem;
     border-top: 1px solid var(--pencil);
     font-size: 0.875rem;
 }
 
-/* Phone width: the message goes under the coin, and the time and label share the last line. */
+/* Phone width: the tile and message share the top line, and the time and label go underneath. */
 @media (max-width: 36rem) {
     .page {
-        padding: 2rem 1rem 1.5rem;
+        padding: 0 1rem;
+    }
+
+    .masthead .page {
+        padding-top: 2rem;
+        padding-bottom: 1.5rem;
     }
 
     .masthead h1 {
-        font-size: 1.625rem;
+        font-size: 2.125rem;
     }
 
     .alert {
-        grid-template-columns: auto 1fr;
+        grid-template-columns: 3rem 1fr auto;
         grid-template-areas:
-            "coin coin"
-            "message message"
-            "time source";
-        padding-right: 0.5rem;
+            "tile body body"
+            "tile when source";
+        gap: 0.5rem 0.875rem;
+        align-items: start;
+        padding: 0.875rem 0.5rem;
     }
 
-    .alert .source {
-        justify-self: end;
+    .alert .coin-tile,
+    .empty .coin-tile {
+        width: 3rem;
+        height: 3rem;
+        font-size: 1rem;
+    }
+
+    .when {
+        justify-content: flex-start;
     }
 }

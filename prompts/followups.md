@@ -29,3 +29,11 @@ Result: Saved prompts/08b-ui-polish.md and did it: the frontend-design skill is 
 ## 2026-12-10 during 09-final-docs.md
 Instruction: Planner answer before prompt 09: save everything between the two lines below as prompts/README.md, word for word. Log this in prompts/followups.md. Include it in the prompt 09 commit, and link it from the README "Docs" list. Then do prompts/09-final-docs.md.
 Result: Saved prompts/README.md word for word, linked it from the README Docs list, and did prompt 09.
+
+## 2026-12-11 during 08c-ui-impeccable.md
+Instruction: Planner answer: save everything between the two lines below as prompts/08c-ui-impeccable.md, then do that prompt. Log this in prompts/followups.md. Commit the prompt file with the rest of this step.
+Result: Saved prompts/08c-ui-impeccable.md and did it: the impeccable skill is copied with its license and notice, Ero approved the design plan (harbor header, coin tiles, Bricolage Grotesque and Public Sans), and the live page, two screenshots, and section 9 are updated.
+
+## 2026-12-11 during 08c-ui-impeccable.md
+Instruction: Stop the Maven build. The wifi here is too slow for the first Maven download on this Mac. This step only changed static page files, screenshots, and docs, with no Java or test changes, so skip ./mvnw verify and the -Pacceptance run for this step. In the step report, mark those two Done when items as SKIPPED with that reason. Run the git diff checks, delete the demo rules, stop the stack, then commit and push. CI on GitHub will run the unit tests after the push. Log this instruction in prompts/followups.md.
+Result: Stopped the Maven build, skipped ./mvnw verify and the acceptance run for this step, ran both git diff checks (both empty), deleted the demo rules, and stopped the stack.

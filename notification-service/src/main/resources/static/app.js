@@ -7,7 +7,11 @@ const NEW_FOR_MS = 6000; // the same as --new-for in styles.css
 
 const SOURCE_NAMES = { LIVE: "Live", CACHED: "Cached", SAMPLE: "Sample" };
 
+// Each coin gets its own tile color in styles.css. A coin not listed here gets a plain tile.
+const COIN_NAMES = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana" };
+
 const statusLine = document.getElementById("status");
+const statusText = statusLine.querySelector(".status-text");
 const sampleNote = document.getElementById("sample-note");
 const emptyState = document.getElementById("empty");
 const list = document.getElementById("alerts");
@@ -23,15 +27,22 @@ async function refresh() {
             throw new Error("HTTP " + response.status);
         }
         draw(await response.json());
-        showStatus("Updated " + new Date().toLocaleTimeString(), false);
+        showStatus("Checking every 3 seconds. Last update " + new Date().toLocaleTimeString() + ".", false);
     } catch (error) {
         showStatus("Can not reach the notification service. Trying again every 3 seconds.", true);
     }
 }
 
 function showStatus(text, isError) {
-    statusLine.textContent = text;
+    statusText.textContent = text;
     statusLine.classList.toggle("status-error", isError);
+
+    // Restart the dot's short beat, so each good refresh is visible.
+    statusLine.classList.remove("beat");
+    if (!isError) {
+        void statusLine.offsetWidth; // forces the browser to see the class was removed
+        statusLine.classList.add("beat");
+    }
 }
 
 function draw(notifications) {
@@ -56,6 +67,11 @@ function draw(notifications) {
         position.remove();
         position = next;
     }
+
+    // Screen readers announce rows added after the first load, not the whole list at once.
+    if (firstLoad) {
+        list.setAttribute("aria-live", "polite");
+    }
     firstLoad = false;
 }
 
@@ -65,11 +81,19 @@ function createItem(notification) {
     item.dataset.id = notification.id;
 
     // textContent, not innerHTML, so text from the server is never run as HTML.
-    item.append(
-        textElement("span", "coin", notification.symbol),
-        textElement("span", "message", notification.message),
-        timeElement(notification.triggeredAt),
-        sourceLabel(notification.priceSource));
+    const body = document.createElement("div");
+    body.className = "body";
+    const coinName = COIN_NAMES[notification.symbol];
+    if (coinName) {
+        body.append(textElement("span", "coin-name", coinName));
+    }
+    body.append(textElement("span", "message", notification.message));
+
+    const when = document.createElement("div");
+    when.className = "when";
+    when.append(textElement("span", "new-tag", "New"), timeElement(notification.triggeredAt));
+
+    item.append(coinTile(notification.symbol), body, when, sourceLabel(notification.priceSource));
 
     if (!firstLoad) {
         item.classList.add("is-new");
@@ -84,6 +108,14 @@ function textElement(tag, className, text) {
     element.className = className;
     element.textContent = text;
     return element;
+}
+
+function coinTile(symbol) {
+    const tile = textElement("span", "coin-tile", symbol);
+    if (COIN_NAMES[symbol]) {
+        tile.classList.add("coin-" + symbol.toLowerCase());
+    }
+    return tile;
 }
 
 // Shows the time of day, with the date added for older alerts. Hover shows the exact time.
