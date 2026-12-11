@@ -197,6 +197,8 @@ The threshold for percent drop is a percent, greater than 0 and at most 100. For
 
 Not allowed transitions (for example re-arming an ACTIVE alert) return 409.
 
+Snoozing a rule that is already SNOOZED returns 409. Re-arm and an expired snooze both clear snoozedUntil. Symbols are case insensitive (btc works) and stored in upper case.
+
 **REST API:**
 
 | Method and path | Purpose | Success |
