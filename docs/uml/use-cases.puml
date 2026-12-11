@@ -1,0 +1,54 @@
+@startuml
+!pragma layout smetana
+title Crypto alert system use cases
+
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+
+actor "User" as user
+actor "Scheduler" as scheduler
+actor "RabbitMQ" as broker
+actor "Coinbase API" as coinbase
+
+rectangle "price service :8081" {
+  usecase "UC5 Receive price updates" as UC5
+  usecase "UC9 Run in demo mode" as UC9
+  usecase "UC11 View prices" as UC11
+}
+
+rectangle "alert service :8082" {
+  usecase "UC1 Create an alert rule" as UC1
+  usecase "UC2 List and view rules" as UC2
+  usecase "UC3 Delete a rule" as UC3
+  usecase "UC4 Snooze or re-arm a rule" as UC4
+  usecase "UC6 Trigger an alert" as UC6
+}
+
+rectangle "notification service :8083" {
+  usecase "UC7 Record a notification" as UC7
+  usecase "UC8 View live notifications" as UC8
+}
+
+usecase "UC10 Handle a broken message" as UC10
+
+user --> UC1
+user --> UC2
+user --> UC3
+user --> UC4
+user --> UC8
+user --> UC9
+user --> UC11
+
+scheduler --> UC5
+UC5 --> coinbase
+
+broker --> UC6
+broker --> UC7
+broker --> UC10
+
+@enduml
