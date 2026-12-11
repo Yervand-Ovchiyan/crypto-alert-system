@@ -2,88 +2,56 @@ package com.ovchiyan.cryptoalert.alert;
 
 import com.ovchiyan.cryptoalert.common.MessagingNames;
 import com.ovchiyan.cryptoalert.common.event.PriceUpdatedEvent;
+import com.ovchiyan.cryptoalert.common.messaging.EventConsumer;
 import com.rabbitmq.client.Channel;
 import java.io.IOException;
 import java.util.List;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import java.util.Optional;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Reads price updated events from alert-service.price-updates in four steps:
- * receive, validate, handle, acknowledge. A bad message is rejected without requeue,
- * so RabbitMQ moves it to the dead letter queue.
+ * Pattern: Template Method (concrete class).
+ * Reads price updated events from alert-service.price-updates and passes good ones to AlertService.
+ * Why: only the checks and the handling for this event live here. EventConsumer runs the steps.
  */
 @Component
-public class PriceUpdateListener {
-
-    private static final Logger log = LoggerFactory.getLogger(PriceUpdateListener.class);
+public class PriceUpdateListener extends EventConsumer<PriceUpdatedEvent> {
 
     private final AlertService alertService;
-    private final JsonMapper jsonMapper;
     private final List<String> knownSymbols;
 
     public PriceUpdateListener(AlertService alertService,
                                JsonMapper jsonMapper,
                                @Value("${alert.symbols}") List<String> knownSymbols) {
+        super(PriceUpdatedEvent.class, jsonMapper);
         this.alertService = alertService;
-        this.jsonMapper = jsonMapper;
         this.knownSymbols = knownSymbols;
     }
 
+    /** RabbitMQ calls this for every message. The base class runs the four steps. */
     @RabbitListener(queues = MessagingNames.PRICE_UPDATES_QUEUE)
     public void onMessage(Message message, Channel channel) throws IOException {
-        long deliveryTag = message.getMessageProperties().getDeliveryTag();
+        consume(message, channel);
+    }
 
-        // 1. Receive: turn the bytes into the event record.
-        PriceUpdatedEvent event;
-        try {
-            event = jsonMapper.readValue(message.getBody(), PriceUpdatedEvent.class);
-        } catch (JacksonException e) {
-            log.warn("Rejecting price message that can not be read as a PriceUpdatedEvent: {}",
-                    e.getOriginalMessage());
-            channel.basicReject(deliveryTag, false);
-            return;
-        }
+    @Override
+    protected Optional<String> validate(PriceUpdatedEvent event) {
+        return firstProblem(
+                check(event.eventId() != null, "eventId is missing"),
+                check(knownSymbols.contains(event.symbol()), "unknown symbol " + event.symbol()),
+                check(isAboveZero(event.price()), "price must be above 0"),
+                check(isAboveZero(event.windowHigh()), "windowHigh must be above 0"),
+                check(event.windowMinutes() > 0, "windowMinutes must be above 0"),
+                check(event.source() != null, "source is missing"),
+                check(event.observedAt() != null, "observedAt is missing"));
+    }
 
-        // 2. Validate: required fields and value rules.
-        String problem = null;
-        if (event.eventId() == null) {
-            problem = "eventId is missing";
-        } else if (event.symbol() == null || !knownSymbols.contains(event.symbol())) {
-            problem = "unknown symbol " + event.symbol();
-        } else if (event.price() == null || event.price().signum() <= 0) {
-            problem = "price must be above 0";
-        } else if (event.windowHigh() == null || event.windowHigh().signum() <= 0) {
-            problem = "windowHigh must be above 0";
-        } else if (event.windowMinutes() <= 0) {
-            problem = "windowMinutes must be above 0";
-        } else if (event.source() == null) {
-            problem = "source is missing";
-        } else if (event.observedAt() == null) {
-            problem = "observedAt is missing";
-        }
-        if (problem != null) {
-            log.warn("Rejecting price event {}: {}", event.eventId(), problem);
-            channel.basicReject(deliveryTag, false);
-            return;
-        }
-
-        // 3. Handle: check the rules for this coin.
-        try {
-            alertService.evaluate(event);
-        } catch (RuntimeException e) {
-            log.error("Rejecting price event {}: handling failed", event.eventId(), e);
-            channel.basicReject(deliveryTag, false);
-            return;
-        }
-
-        // 4. Acknowledge: RabbitMQ can delete the message now.
-        channel.basicAck(deliveryTag, false);
+    @Override
+    protected void handle(PriceUpdatedEvent event) {
+        alertService.evaluate(event);
     }
 }

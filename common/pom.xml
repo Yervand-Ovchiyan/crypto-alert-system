@@ -12,7 +12,7 @@
 
     <artifactId>common</artifactId>
     <packaging>jar</packaging>
-    <description>Shared event records, enums, RabbitMQ names, and the event publisher. No Spring Boot app.</description>
+    <description>Shared event records, enums, RabbitMQ names, the event publisher, and the base consumer. No Spring Boot app.</description>
 
     <dependencies>
         <!-- RabbitTemplate and Message for the event publisher -->
