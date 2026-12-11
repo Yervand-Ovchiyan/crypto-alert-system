@@ -26,3 +26,6 @@ management:
       exposure:
         include: health
 
+# Coins an alert event may carry. Same list as the other services.
+notification:
+  symbols: BTC,ETH,SOL

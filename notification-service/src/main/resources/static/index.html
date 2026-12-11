@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Crypto alerts</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="page">
+    <header class="header">
+        <div>
+            <h1>Crypto alerts</h1>
+            <p class="subtitle">Alerts that fired, newest first. This page checks for new ones every 3 seconds.</p>
+        </div>
+        <p id="status" class="status">Loading</p>
+    </header>
+
+    <section id="empty" class="empty" hidden>
+        <h2>No alerts yet</h2>
+        <p>
+            Create a rule in the Swagger UI at
+            <a href="http://localhost:8082/swagger-ui.html" target="_blank" rel="noopener">http://localhost:8082/swagger-ui.html</a>.
+            When it fires, it shows up here.
+        </p>
+    </section>
+
+    <table id="alerts" class="alerts" hidden>
+        <thead>
+        <tr>
+            <th class="col-coin">Coin</th>
+            <th>Message</th>
+            <th class="col-time">Time</th>
+            <th class="col-source">Source</th>
+        </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+    </table>
+
+    <footer class="legend">
+        <span class="label label-live">LIVE</span> fresh Coinbase price
+        <span class="label label-cached">CACHED</span> last good Coinbase price, used when a call failed
+        <span class="label label-sample">SAMPLE</span> scripted demo price
+    </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>
