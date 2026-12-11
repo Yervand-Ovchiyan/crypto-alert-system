@@ -6,3 +6,7 @@ spring:
     listener:
       simple:
         auto-startup: false
+price:
+  # No scheduled polling in tests. Tests call pollOnce() themselves.
+  scheduling:
+    enabled: false

@@ -21,8 +21,14 @@ management:
       exposure:
         include: health
 
-# Read by the price service once polling exists. The demo compose file overrides both.
+# Price settings. The demo compose file sets PRICE_SOURCE=sample and PRICE_POLL_INTERVAL=3s.
 price:
+  # coinbase (live prices) or sample (scripted prices from sample-file)
   source: ${PRICE_SOURCE:coinbase}
   poll-interval: ${PRICE_POLL_INTERVAL:15s}
+  coins: BTC,ETH,SOL
+  # Set COINBASE_URL to a bad host to try the cached fallback.
+  coinbase-url: ${COINBASE_URL:https://api.coinbase.com}
+  coinbase-timeout: 3s
+  sample-file: sample-prices.json
 
