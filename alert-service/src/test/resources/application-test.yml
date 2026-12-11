@@ -1,7 +1,8 @@
 # Test profile: in memory database and no RabbitMQ listeners, so tests need no Docker.
 spring:
   datasource:
-    url: jdbc:h2:mem:alert;DB_CLOSE_DELAY=-1
+    # A new random name per Spring context, so test classes never share data.
+    url: jdbc:h2:mem:alert-${random.uuid};DB_CLOSE_DELAY=-1
   rabbitmq:
     listener:
       simple:

@@ -4,7 +4,7 @@ The diagram below shows who starts each use case and which service handles it. R
 
 ![Use case diagram](uml/use-cases.png)
 
-Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-requirements.md).
+Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-requirements.md). Acceptance tests are in the `acceptance-tests` module and run against the demo stack with `./mvnw verify -Pacceptance`. Unit tests are in each service module and run with `./mvnw verify`.
 
 ## Actors
 
@@ -36,7 +36,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR7, FR12, FR15
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `RuleLifecycleTest.createdRuleIsActiveAndShowsInTheList`, `RuleLifecycleTest.unknownSymbolReturns400Problem`
+
+**Unit tests:** `AlertServiceTest.CreatingAndReading` (`newRuleStartsActive`, `symbolAndTypeAreCaseInsensitiveAndStoredUpperCase`), `AlertServiceTest.RejectingBadInput` (all 11 tests), `AlertControllerTest.createReturns201WithTheActiveRuleAndLocation`, `AlertControllerTest.createWithUnknownSymbolReturns400Problem`, `AlertControllerTest.createWithUnknownTypeReturns400Problem`, `AlertControllerTest.createWithThresholdOutOfRangeReturns400Problem`, `AlertControllerTest.createWithBrokenJsonReturns400Problem`
 
 ## UC2 List and view rules
 
@@ -60,7 +62,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR8, FR12
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `RuleLifecycleTest.createdRuleIsActiveAndShowsInTheList`
+
+**Unit tests:** `AlertServiceTest.CreatingAndReading` (`listReturnsEveryRule`, `getReturnsTheSavedRule`, `unknownIdIsNotFound`), `AlertControllerTest.listReturns200WithEveryRule`, `AlertControllerTest.getReturns200WithTheRule`, `AlertControllerTest.getUnknownIdReturns404Problem`
 
 ## UC3 Delete a rule
 
@@ -83,7 +87,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR9, FR12
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `RuleLifecycleTest.deleteReturns204AndThenTheRuleIs404`
+
+**Unit tests:** `AlertServiceTest.CreatingAndReading` (`deletedRuleIsGone`, `deletingUnknownIdIsNotFound`), `AlertControllerTest.deleteReturns204ThenGetReturns404`, `AlertControllerTest.deleteUnknownIdReturns404Problem`
 
 ## UC4 Snooze or re-arm a rule
 
@@ -114,7 +120,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR10, FR11, FR12, FR14
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `RuleLifecycleTest.snoozeMovesRuleToSnoozedAndRearmMovesItBackToActive`, `RuleLifecycleTest.rearmingAnActiveRuleReturns409Problem`
+
+**Unit tests:** `AlertServiceTest.Snoozing` (all 8 tests), `AlertServiceTest.Rearming` (all 3 tests), `AlertServiceTest.Evaluating.triggeredRuleDoesNotFireAgain`, `AlertControllerTest` snooze and re-arm tests (`snoozeReturns200WithSnoozedRule`, `snoozeWithMinutesOutOfRangeReturns400Problem`, `snoozeWithoutMinutesReturns400Problem`, `snoozeUnknownIdReturns404Problem`, `snoozeSnoozedRuleReturns409Problem`, `rearmSnoozedRuleReturns200WithActiveRule`, `rearmActiveRuleReturns409Problem`, `rearmUnknownIdReturns404Problem`)
 
 ## UC5 Receive price updates
 
@@ -140,7 +148,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR1, FR2, FR3, FR4, NFR4, NFR7
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `PricesTest.latestPricesAreSampleLabeledForAllThreeCoins`, `AlertsFireTest.threeSampleRulesAllFireAndShowUpAsNotificationsWithin90Seconds`
+
+**Unit tests:** `PriceServiceCoinbaseTest` (`pollReadsCoinbaseAmountsExactlyAndPublishesLivePrices`, `pollPublishesEachCoinWithItsOwnRoutingKey`, `serverErrorAfterGoodPollPublishesCachedPrice`, `timeoutAfterGoodPollPublishesCachedPrice`, `failureWithNothingCachedSkipsEveryCoin`, `responseWithoutAmountCountsAsFailure`, `liveModeNeverSwitchesToSampleWhenCoinbaseFails`), `PriceServiceSampleTest` window high and cleanup tests (`windowHighIncludesTheCurrentPrice`, `windowHighIsTheHighestPriceInTheLast60Minutes`, `windowHighStillCountsAPriceExactly60MinutesOld`, `windowHighDropsPricesOlderThan60Minutes`, `cleanupKeepsPricesExactly24HoursOld`, `cleanupDeletesOnlyPricesOlderThan24Hours`), `EventPublisherTest` (all 4 tests)
 
 ## UC6 Trigger an alert
 
@@ -168,7 +178,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR13, FR14, NFR3, NFR6
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `AlertsFireTest.eachFiredRuleIsNowTriggered`, `AlertsFireTest.threeSampleRulesAllFireAndShowUpAsNotificationsWithin90Seconds`
+
+**Unit tests:** `AlertServiceTest.PriceAboveRule`, `AlertServiceTest.PriceBelowRule`, `AlertServiceTest.PercentDropRule`, `AlertServiceTest.Evaluating` (all tests in each), `PriceUpdateListenerTest.validEventIsHandledThenAcked`
 
 ## UC7 Record a notification
 
@@ -193,7 +205,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR16, FR17, NFR2, NFR6
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `AlertsFireTest.threeSampleRulesAllFireAndShowUpAsNotificationsWithin90Seconds`
+
+**Unit tests:** `NotificationServiceTest.recordSavesEveryFieldOfTheEvent`, `NotificationServiceTest.sameEventIdIsSavedOnlyOnce`, `NotificationServiceTest.differentEventsForTheSameAlertAreBothSaved`, `AlertTriggeredListenerTest.validEventIsRecordedThenAcked`, `AlertTriggeredListenerTest.duplicateEventIsStillAcked`
 
 ## UC8 View live notifications
 
@@ -217,7 +231,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR18, FR19, NFR6
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `AlertsFireTest.threeSampleRulesAllFireAndShowUpAsNotificationsWithin90Seconds`
+
+**Unit tests:** `NotificationServiceTest.recentIsNewestFirst`, `NotificationServiceTest.recentReturnsAtMostLimit`, `NotificationServiceTest.limitBelowOneUsesTheDefaultOf50`, `NotificationServiceTest.limitAbove200IsCutTo200`, `NotificationServiceTest.recentIsEmptyWhenNothingWasSaved`, `NotificationControllerTest.listReturnsNewestFirstWithTheSourceLabel`, `NotificationControllerTest.limitParameterCapsTheList`
 
 ## UC9 Run in demo mode
 
@@ -241,7 +257,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR6, NFR1, NFR5, NFR6
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `PricesTest.latestPricesAreSampleLabeledForAllThreeCoins`, `AlertsFireTest.threeSampleRulesAllFireAndShowUpAsNotificationsWithin90Seconds`, `HealthEndpointsTest.serviceHealthIsUp`
+
+**Unit tests:** `PriceServiceSampleTest.firstPollPublishesStepOneOfTheScriptLabeledSample`, `PriceServiceSampleTest.scriptHasTheBtcDipEthDropAndSolRiseUsedByTheDemo`, `PriceServiceSampleTest.scriptStartsOverAfterTheLastStep`
 
 ## UC10 Handle a broken message
 
@@ -265,7 +283,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR20, NFR3
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `BrokerTest.brokenPriceMessageEndsUpInTheDeadLetterQueue`, `BrokerTest.consumerQueuesSendRejectedMessagesToTheDeadLetterExchange`, `BrokerTest.bothConsumerQueuesAndBothDeadLetterQueuesExist`, `BrokerTest.eachConsumerQueueHasAConsumer`
+
+**Unit tests:** `PriceUpdateListenerTest` reject tests (`brokenJsonIsRejectedWithoutRequeue`, `jsonThatIsNotAPriceEventIsRejected`, `eventWithUnknownSymbolIsRejected`, `eventWithZeroPriceIsRejected`, `eventWithZeroWindowHighIsRejected`, `eventWithoutEventIdIsRejected`, `eventWithoutSourceIsRejected`, `handlerFailureIsRejectedWithoutRequeue`), `AlertTriggeredListenerTest` reject tests (`brokenJsonIsRejectedWithoutRequeue`, `jsonThatIsNotAnAlertEventIsRejected`, `eventWithUnknownSymbolIsRejected`, `eventWithZeroPriceIsRejected`, `eventWithBlankMessageIsRejected`, `handlerFailureIsRejectedWithoutRequeue`)
 
 ## UC11 View prices
 
@@ -288,7 +308,9 @@ Requirement IDs (FR and NFR) refer to [context-and-requirements.md](context-and-
 
 **Requirements covered:** FR5, NFR6, NFR7
 
-**Acceptance tests:** added in prompt 06
+**Acceptance tests:** `PricesTest.latestPricesAreSampleLabeledForAllThreeCoins`, `PricesTest.historyReturnsSavedPricesForOneCoin`
+
+**Unit tests:** `PriceServiceCoinbaseTest.latestPricesShowsTheNewestPriceAndItsSource`, `PriceServiceSampleTest.historyReturnsOldestFirstAndIgnoresSymbolCase`, `PriceServiceSampleTest.historyOnlyReturnsTheRequestedMinutes`, `PriceServiceSampleTest.historyForAnUnknownCoinIsEmpty`, `PriceControllerTest` (all 4 tests)
 
 ## Requirement coverage
 
