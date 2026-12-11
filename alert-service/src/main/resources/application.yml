@@ -11,6 +11,10 @@ spring:
     hibernate:
       ddl-auto: update
     open-in-view: false
+  mvc:
+    # Spring MVC errors (bad JSON, missing parameter) also come back as ProblemDetail.
+    problemdetails:
+      enabled: true
   rabbitmq:
     host: localhost
     port: 5672
@@ -26,3 +30,6 @@ management:
       exposure:
         include: health
 
+# Coins a rule can use. Same list as the price service.
+alert:
+  symbols: BTC,ETH,SOL

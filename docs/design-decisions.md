@@ -87,6 +87,16 @@ The sample script must include, within each loop of about 60 seconds at 3 second
 
 Put the exact values in the step report so the acceptance tests and the video can use them.
 
+**Sample script values:**
+
+| Coin | Values |
+|---|---|
+| BTC | high 47000.00 at step 4, low 45900.00 at step 9 (a 2.34% dip). A PERCENT_DROP 1 rule first fires at step 7 (46400.00, 1.28%). |
+| ETH | starts 1446.50, first below 1400 at step 10 (1398.40), lowest 1392.10 at step 12, back above 1400 at step 14. |
+| SOL | starts 57.80, first above 60 at step 10 (60.15), highest 60.45 at step 11, back below 60 at step 14. |
+
+Acceptance tests and the video use these rules: BTC PERCENT_DROP 1, ETH PRICE_BELOW 1400, SOL PRICE_ABOVE 60. One loop is 20 steps of 3 seconds.
+
 **Fallback (caching):** if a live call fails or times out, return the last good price for that coin, labeled `CACHED`. If there is no cached price yet, log a warning and skip that coin for this poll. Live mode never makes up a price, and never switches to sample data by itself.
 
 **History:** every observation is saved. The window high is the highest price for that coin in the last 60 minutes, including the current price. A scheduled job deletes history older than 24 hours, once an hour.

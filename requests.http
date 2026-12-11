@@ -1,0 +1,57 @@
+# Ready to run calls for the alert service REST API.
+# Open this file in IntelliJ IDEA or VS Code with the REST Client extension and click "Send Request".
+# Start the stack first: docker compose -f docker-compose.yml -f docker-compose.demo.yml up --build
+# Replace 1 with a real id from the list call.
+
+@baseUrl = http://localhost:8082
+
+### Create a BTC percent drop rule (fires on a 1% drop from the 60 minute high)
+POST {{baseUrl}}/alerts
+Content-Type: application/json
+
+{ "symbol": "BTC", "type": "PERCENT_DROP", "threshold": 1 }
+
+### Create an ETH price below rule
+POST {{baseUrl}}/alerts
+Content-Type: application/json
+
+{ "symbol": "ETH", "type": "PRICE_BELOW", "threshold": 1400 }
+
+### Create a SOL price above rule
+POST {{baseUrl}}/alerts
+Content-Type: application/json
+
+{ "symbol": "SOL", "type": "PRICE_ABOVE", "threshold": 60 }
+
+### List all rules
+GET {{baseUrl}}/alerts
+
+### Get one rule
+GET {{baseUrl}}/alerts/1
+
+### Snooze a rule for 10 minutes
+POST {{baseUrl}}/alerts/1/snooze?minutes=10
+
+### Re-arm a rule (TRIGGERED or SNOOZED back to ACTIVE)
+POST {{baseUrl}}/alerts/1/rearm
+
+### Delete a rule
+DELETE {{baseUrl}}/alerts/1
+
+### Error: unknown symbol returns 400
+POST {{baseUrl}}/alerts
+Content-Type: application/json
+
+{ "symbol": "DOGE", "type": "PRICE_ABOVE", "threshold": 1 }
+
+### Error: percent drop above 100 returns 400
+POST {{baseUrl}}/alerts
+Content-Type: application/json
+
+{ "symbol": "BTC", "type": "PERCENT_DROP", "threshold": 150 }
+
+### Error: snooze minutes out of range returns 400
+POST {{baseUrl}}/alerts/1/snooze?minutes=5000
+
+### Error: unknown id returns 404
+GET {{baseUrl}}/alerts/999999
